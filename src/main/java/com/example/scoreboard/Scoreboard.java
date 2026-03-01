@@ -20,32 +20,36 @@ public class Scoreboard {
 
     public void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore) {
         String key = matchKey(homeTeam, awayTeam);
-        if (!matches.containsKey(key)) {
-            throw new IllegalArgumentException("Match not found");
-        }
-        Match existingMatch = matches.get(key);
-        Match updatedMatch = new Match(homeTeam, awayTeam, homeScore, awayScore, existingMatch.startedAt(), existingMatch.insertionOrder());
-        matches.put(key, updatedMatch);
+        Match existing = getMatchOrThrow(key);
+        Match updated = new Match(homeTeam, awayTeam, homeScore, awayScore, existing.startedAt(), existing.insertionOrder());
+        matches.put(key, updated);
     }
 
     public void finishMatch(String homeTeam, String awayTeam) {
         String key = matchKey(homeTeam, awayTeam);
-        if (!matches.containsKey(key)) {
-            throw new IllegalArgumentException("Match not found");
-        }
+        getMatchOrThrow(key);
         matches.remove(key);
     }
 
     public List<Match> getSummary() {
         return matches.values().stream()
-                .sorted((a, b) -> {
-                    int scoreComparison = Integer.compare(b.totalScore(), a.totalScore());
-                    if (scoreComparison != 0) {
-                        return scoreComparison;
-                    }
-                    return Long.compare(b.insertionOrder(), a.insertionOrder());
-                })
+                .sorted(this::compareMatches)
                 .toList();
+    }
+
+    private int compareMatches(Match a, Match b) {
+        int byScore = Integer.compare(b.totalScore(), a.totalScore());
+        if (byScore != 0) {
+            return byScore;
+        }
+        return Long.compare(b.insertionOrder(), a.insertionOrder());
+    }
+
+    private Match getMatchOrThrow(String key) {
+        if (!matches.containsKey(key)) {
+            throw new IllegalArgumentException("Match not found");
+        }
+        return matches.get(key);
     }
 
     private String matchKey(String homeTeam, String awayTeam) {
