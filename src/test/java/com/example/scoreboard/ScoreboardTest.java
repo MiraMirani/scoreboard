@@ -64,4 +64,19 @@ class ScoreboardTest {
                 scoreboard.updateScore("Home", "Away", 1, 1)
         );
     }
+
+    @Test
+    void shouldFinishMatch() {
+        scoreboard.startMatch("Home", "Away");
+        scoreboard.finishMatch("Home", "Away");
+        List<Match> summary = scoreboard.getSummary();
+        assertEquals(0, summary.size());
+    }
+
+    @Test
+    void shouldThrowWhenFinishingNonexistentMatch() {
+        assertThrows(IllegalArgumentException.class, () ->
+                scoreboard.finishMatch("Home", "Away")
+        );
+    }
 }
