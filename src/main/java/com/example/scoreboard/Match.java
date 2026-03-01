@@ -1,6 +1,6 @@
 package com.example.scoreboard;
 
-public record Match(String homeTeam, String awayTeam, int homeScore, int awayScore, long startedAt) {
+public record Match(String homeTeam, String awayTeam, int homeScore, int awayScore, long startedAt, long insertionOrder) {
 
     public Match {
         if (homeTeam == null || homeTeam.isBlank()) {

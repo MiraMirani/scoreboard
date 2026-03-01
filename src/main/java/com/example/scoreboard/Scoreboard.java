@@ -7,13 +7,14 @@ import java.util.Map;
 public class Scoreboard {
 
     private final Map<String, Match> matches = new LinkedHashMap<>();
+    private long insertionCounter = 0;
 
     public void startMatch(String homeTeam, String awayTeam) {
         String key = matchKey(homeTeam, awayTeam);
         if (matches.containsKey(key)) {
             throw new IllegalArgumentException("Match already exists");
         }
-        Match match = new Match(homeTeam, awayTeam, 0, 0, System.currentTimeMillis());
+        Match match = new Match(homeTeam, awayTeam, 0, 0, System.currentTimeMillis(), insertionCounter++);
         matches.put(key, match);
     }
 
@@ -23,7 +24,7 @@ public class Scoreboard {
             throw new IllegalArgumentException("Match not found");
         }
         Match existingMatch = matches.get(key);
-        Match updatedMatch = new Match(homeTeam, awayTeam, homeScore, awayScore, existingMatch.startedAt());
+        Match updatedMatch = new Match(homeTeam, awayTeam, homeScore, awayScore, existingMatch.startedAt(), existingMatch.insertionOrder());
         matches.put(key, updatedMatch);
     }
 
@@ -42,7 +43,7 @@ public class Scoreboard {
                     if (scoreComparison != 0) {
                         return scoreComparison;
                     }
-                    return Long.compare(b.startedAt(), a.startedAt());
+                    return Long.compare(b.insertionOrder(), a.insertionOrder());
                 })
                 .toList();
     }
