@@ -33,16 +33,12 @@ public class Scoreboard {
 
     public List<Match> getSummary() {
         return matches.values().stream()
-                .sorted(this::compareMatches)
+                .sorted((a, b) -> {
+                    // Sort by total score descending, then by insertion order
+                    int cmp = Integer.compare(b.totalScore(), a.totalScore());
+                    return cmp != 0 ? cmp : Long.compare(b.insertionOrder(), a.insertionOrder());
+                })
                 .toList();
-    }
-
-    private int compareMatches(Match a, Match b) {
-        int byScore = Integer.compare(b.totalScore(), a.totalScore());
-        if (byScore != 0) {
-            return byScore;
-        }
-        return Long.compare(b.insertionOrder(), a.insertionOrder());
     }
 
     private Match getMatchOrThrow(String key) {
