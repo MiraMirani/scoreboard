@@ -48,4 +48,20 @@ class ScoreboardTest {
         List<Match> summary = scoreboard.getSummary();
         assertEquals(2, summary.size());
     }
+
+    @Test
+    void shouldUpdateScore() {
+        scoreboard.startMatch("Home", "Away");
+        scoreboard.updateScore("Home", "Away", 2, 3);
+        List<Match> summary = scoreboard.getSummary();
+        assertEquals(2, summary.get(0).homeScore());
+        assertEquals(3, summary.get(0).awayScore());
+    }
+
+    @Test
+    void shouldThrowWhenUpdatingNonexistentMatch() {
+        assertThrows(IllegalArgumentException.class, () ->
+                scoreboard.updateScore("Home", "Away", 1, 1)
+        );
+    }
 }

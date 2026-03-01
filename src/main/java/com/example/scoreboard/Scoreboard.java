@@ -17,6 +17,16 @@ public class Scoreboard {
         matches.put(key, match);
     }
 
+    public void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore) {
+        String key = matchKey(homeTeam, awayTeam);
+        if (!matches.containsKey(key)) {
+            throw new IllegalArgumentException("Match not found");
+        }
+        Match existingMatch = matches.get(key);
+        Match updatedMatch = new Match(homeTeam, awayTeam, homeScore, awayScore, existingMatch.startedAt());
+        matches.put(key, updatedMatch);
+    }
+
     public List<Match> getSummary() {
         return matches.values().stream()
                 .sorted((a, b) -> {
